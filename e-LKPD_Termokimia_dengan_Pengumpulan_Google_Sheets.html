@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>e-LKPD Termokimia Berbasis Kontekstual dan Green Chemistry</title>
+<meta name="claude:search" content="e-LKPD (lembar kerja peserta didik elektronik) kimia kelas XI materi termokimia. Berisi empat kegiatan interaktif dengan animasi profil energi, kalorimetri, hukum Hess, dan energi ikatan, disusun dengan lima tahap Problem Based Learning serta refleksi green chemistry. Tampilan kartu berwarna dengan tab kegiatan.">
+<style>
+:root{--bg:#f6f8f7;--card:#fff;--tx:#1d2b26;--mut:#5b6b64;--pri:#0f7b5f;--pri2:#d9f1e8;--acc:#e8590c;--bd:#d5ded9;--ok:#1b7f3b;--no:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a18;--card:#1d2623;--tx:#e6efeb;--mut:#9fb2aa;--pri:#4cc9a0;--pri2:#1f3a31;--acc:#ff9a55;--bd:#33423c;--ok:#5fd183;--no:#ff8a80}}
+:root[data-theme="dark"]{--bg:#141a18;--card:#1d2623;--tx:#e6efeb;--mut:#9fb2aa;--pri:#4cc9a0;--pri2:#1f3a31;--acc:#ff9a55;--bd:#33423c;--ok:#5fd183;--no:#ff8a80}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+header{padding:22px 16px 10px;max-width:880px;margin:auto}
+h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.15rem;margin:0 0 6px}h3{font-size:1rem;margin:14px 0 4px;color:var(--pri)}
+.sub{color:var(--mut);font-size:.9rem}
+main{max-width:880px;margin:auto;padding:0 16px 40px}
+.id{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%}
+textarea{min-height:70px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.tab{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit}
+.tab[aria-selected=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.score{margin-left:auto;align-self:center;font-weight:600;color:var(--pri);white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:12px 0}
+.step{display:flex;gap:8px;align-items:center;font-weight:700;color:var(--pri)}
+.step b{background:var(--pri);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:.85rem}
+.ctx{background:var(--pri2);border-radius:10px;padding:10px 12px;margin:8px 0}
+button.b{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+button.b.g{background:var(--card);color:var(--pri);border:1px solid var(--pri)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.q{margin:10px 0;padding-bottom:8px;border-bottom:1px dashed var(--bd)}
+.q .r{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.q input{max-width:140px}.q select{max-width:100%}
+.fb{font-size:.9rem;font-weight:600}.ok{color:var(--ok)}.no{color:var(--no)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font:12px system-ui}
+.lab{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.out{font-variant-numeric:tabular-nums;background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.th{width:30px;height:150px;border:2px solid var(--mut);border-radius:15px 15px 15px 15px;position:relative;margin:auto;overflow:hidden}
+.th i{position:absolute;bottom:0;left:0;right:0;background:var(--acc);transition:height .8s}
+.chk label{display:block;margin:3px 0}.chk input{width:auto;margin-right:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header><h1>e-LKPD Termokimia</h1>
+<div class="sub">Kimia kelas XI · berbasis kontekstual dengan pendekatan <i>green chemistry</i> · sintaks PBL</div>
+<div class="id"><input id="nm" placeholder="Nama kelompok / anggota"><input id="kl" placeholder="Kelas"></div></header>
+<main>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view"></div>
+<div class="card" id="submitCard">
+  <h2>Pengumpulan Jawaban Kelompok</h2>
+  <p class="sub">Pastikan seluruh kegiatan sudah dikerjakan. Jawaban dari keempat kegiatan akan dikirim sekaligus ke Google Spreadsheet.</p>
+  <button class="b" type="button" id="sendAll">Kirim Seluruh Jawaban</button>
+  <div id="sendStatus" class="fb" role="status" aria-live="polite" style="margin-top:8px"></div>
+</div>
+</main>
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+const K=[
+{t:"Kegiatan 1 · Kalor dan Entalpi",tj:"Membedakan reaksi eksoterm dan endoterm serta menafsirkan ΔH dan profil energi.",
+ ctx:"Kantong penghangat tangan terasa hangat saat dibuka, sedangkan kantong dingin instan terasa dingin saat diremas. Bahan bakar yang kita bakar di dapur juga melepas kalor. Apa yang terjadi pada energi di dalam sistem?",
+ pq:["Apa yang dimaksud sistem dan lingkungan pada kantong penghangat?","Bagaimana arah perpindahan kalor pada kantong dingin?","Bagaimana kaitan tinggi rendah entalpi reaktan dan produk dengan tanda ΔH?"],
+ sim:"s1",
+ q:[{t:"Pelarutan zat X menurunkan suhu air dari 28,0 °C menjadi 24,5 °C. Proses ini bersifat…",o:["eksoterm","endoterm","tanpa perubahan energi"],a:1},
+    {t:"Energi reaktan 120 kJ dan energi produk 80 kJ. Hitung ΔH (kJ).",a:-40,tol:.5},
+    {t:"Energi reaktan 120 kJ, puncak 200 kJ. Hitung energi aktivasi (kJ).",a:80,tol:.5}],
+ gc:["Reaksi eksoterm belum tentu ramah lingkungan. Tuliskan satu contoh reaksi eksoterm yang menghasilkan emisi atau limbah."]},
+{t:"Kegiatan 2 · Kalorimetri dan Efisiensi",tj:"Menghitung kalor dengan q = m·c·ΔT dan mengevaluasi efisiensi bahan bakar.",
+ ctx:"Dua kompor memanaskan 500 g air dari 25 °C ke 75 °C. Kompor A menghabiskan 10 g bahan bakar dan kompor B 8 g bahan bakar yang sama (kalor pembakaran 20 kJ/g). Kompor mana yang lebih hemat dan lebih sedikit mencemari?",
+ pq:["Berapa kalor yang diserap air?","Berapa kalor yang dihasilkan bahan bakar?","Apa arti efisiensi bagi pemakaian bahan bakar dan emisi?"],
+ sim:"s2",
+ q:[{t:"Kalor yang diserap 500 g air (c = 4,18 J/g°C) saat naik 50 °C (kJ).",a:104.5,tol:.5},
+    {t:"Efisiensi kompor B (%), bahan bakar 8 g × 20 kJ/g.",a:65.3,tol:.6},
+    {t:"Kompor yang lebih efisien adalah…",o:["Kompor A","Kompor B","Sama saja"],a:1}],
+ gc:["Selain efisiensi, sebutkan dua hal yang perlu dipertimbangkan saat memilih bahan bakar (misalnya emisi dan sumber bahan baku)."]},
+{t:"Kegiatan 3 · Hukum Hess",tj:"Menentukan ΔH reaksi yang sulit diukur langsung dengan hukum Hess.",
+ ctx:"Saat oksigen terbatas, karbon terbakar tidak sempurna menjadi gas CO yang beracun. Kalor pembentukan CO sulit diukur langsung. Bagaimana kita menentukannya dengan aman?",
+ pq:["Reaksi mana yang dapat diukur langsung?","Apakah ΔH bergantung pada jalur reaksi?","Persamaan mana yang perlu dibalik?"],
+ sim:"s3",
+ q:[{t:"ΔH untuk C(s) + ½O₂(g) → CO(g) (kJ). Diketahui ΔH C→CO₂ = −394 dan CO→CO₂ = −283.",a:-111,tol:.5},
+    {t:"Jika persamaan CO + ½O₂ → CO₂ dibalik, ΔH-nya menjadi (kJ).",a:283,tol:.5},
+    {t:"Mengapa pembakaran tidak sempurna merugikan?",o:["Kalor yang dilepas lebih kecil dan menghasilkan CO beracun","Kalor yang dilepas lebih besar","Tidak ada perbedaan"],a:0}],
+ gc:["Bagaimana cara mencegah pembakaran tidak sempurna di dapur atau ruang tertutup?"]},
+{t:"Kegiatan 4 · Energi Ikatan dan Green Chemistry",tj:"Menghitung ΔH dari energi ikatan dan menilai proses berdasarkan prinsip green chemistry.",
+ ctx:"Sebuah pabrik memilih dua rute sintesis. Rute 1: endoterm (+120 kJ/mol), pemanasan terus-menerus, pelarut beracun. Rute 2: sedikit eksoterm (−15 kJ/mol), suhu ruang, pelarut air, katalis dapat dipakai ulang. Rute mana yang lebih layak?",
+ pq:["Berapa energi untuk memutus dan membentuk ikatan?","Apa hubungan keduanya dengan tanda ΔH?","Kriteria green chemistry apa yang kita pakai untuk menilai rute?"],
+ sim:"s4",
+ q:[{t:"ΔH H₂ + Cl₂ → 2HCl (kJ). H–H 436, Cl–Cl 243, H–Cl 431 kJ/mol.",a:-183,tol:.5},
+    {t:"Energi pemutusan 2.700 kJ dan pembentukan 2.950 kJ. ΔH reaksi (kJ).",a:-250,tol:.5},
+    {t:"Rute yang lebih sesuai green chemistry adalah…",o:["Rute 1","Rute 2","Keduanya sama"],a:1}],
+ gc:["Tuliskan alasan memilih rute dengan merujuk pada energi, pelarut, katalis, dan limbah."]}];
+const state={tab:0,ok:{},answers:{}};
+const tabs=$("#tabs"),view=$("#view");
+
+// Ganti URL ini setelah Web App Google Apps Script selesai di-deploy.
+const SHEETS_WEB_APP_URL="https://script.google.com/macros/s/AKfycbz78PZJFWUlzr6-IE2QJiAQizV9_uzHKj20jSCDwGnhYP6AudVIEEcW03VILWcWC0_2/exec";
+
+function saveCurrentAnswers(){
+ view.querySelectorAll("[data-answer]").forEach(el=>{
+  const key=el.dataset.answer;
+  if(el.type==="checkbox"){
+   if(!Array.isArray(state.answers[key])) state.answers[key]=[];
+   const group=el.dataset.group;
+   state.answers[key]=state.answers[key].filter(v=>v!==group);
+   if(el.checked) state.answers[key].push(group);
+  }else{
+   state.answers[key]=el.value;
+  }
+ });
+}
+function restoreCurrentAnswers(){
+ view.querySelectorAll("[data-answer]").forEach(el=>{
+  const value=state.answers[el.dataset.answer];
+  if(el.type==="checkbox") el.checked=Array.isArray(value)&&value.includes(el.dataset.group);
+  else if(value!==undefined) el.value=value;
+ });
+}
+function renderTabs(){tabs.innerHTML="";K.forEach((k,i)=>{const b=document.createElement("button");b.className="tab";b.textContent="Kegiatan "+(i+1);b.setAttribute("role","tab");b.setAttribute("aria-selected",i==state.tab);b.onclick=()=>{state.tab=i;renderTabs();render()};tabs.appendChild(b)});
+ const s=document.createElement("span");s.className="score";const n=Object.values(state.ok).filter(Boolean).length;s.textContent="Benar: "+n+"/"+K.reduce((a,k)=>a+k.q.length,0);tabs.appendChild(s)}
+function chk(i,j,el){const q=K[i].q[j],id=i+"-"+j,f=el.querySelector(".fb");let ok;
+ if(q.o){const v=el.querySelector("select").value;if(v==="")return;ok=+v===q.a}else{const v=parseFloat(el.querySelector("input").value.replace(",","."));if(isNaN(v)){f.textContent="Isi angka dahulu.";f.className="fb";return}ok=Math.abs(v-q.a)<=q.tol}
+ state.ok[id]=ok;f.textContent=ok?"Benar ✓":"Belum tepat. Periksa lagi perhitungan atau konsepmu.";f.className="fb "+(ok?"ok":"no");renderTabs()}
+function render(){
+ saveCurrentAnswers();
+ const i=state.tab,k=K[i];
+ view.innerHTML=`<div class="card"><h2>${k.t}</h2><div class="sub">Tujuan: ${k.tj}</div></div>
+ <div class="card"><div class="step"><b>1</b>Orientasi masalah</div><div class="ctx">${k.ctx}</div><div class="sub">Amati animasi pada langkah 3, lalu catat pertanyaanmu.</div><textarea data-answer="k${i}_orientasi" placeholder="Pertanyaan atau dugaan awal kelompok…"></textarea></div>
+ <div class="card"><div class="step"><b>2</b>Organisasi belajar</div><h3>Pertanyaan penyelidikan</h3><ol>${k.pq.map(p=>"<li>"+p+"</li>").join("")}</ol><input data-answer="k${i}_tugas" placeholder="Pembagian tugas anggota kelompok"></div>
+ <div class="card"><div class="step"><b>3</b>Penyelidikan (simulasi)</div><div id="sim"></div></div>
+ <div class="card"><div class="step"><b>4</b>Pengembangan solusi</div>${k.q.map((q,j)=>`<div class="q" data-j="${j}"><div>${j+1}. ${q.t}</div><div class="r">${q.o?`<select data-answer="k${i}_q${j}"><option value="">Pilih…</option>${q.o.map((o,x)=>`<option value="${x}">${o}</option>`).join("")}</select>`:`<input data-answer="k${i}_q${j}" inputmode="decimal" placeholder="jawaban">`}<button class="b g" type="button">Periksa</button><span class="fb">${state.ok[i+"-"+j]?"Benar ✓":""}</span></div></div>`).join("")}</div>
+ <div class="card"><div class="step"><b>5</b>Evaluasi dan refleksi green chemistry</div><h3>${k.gc[0]}</h3><textarea data-answer="k${i}_refleksi" placeholder="Tuliskan refleksi kelompok…"></textarea>
+ <h3>Prinsip yang relevan pada kegiatan ini (centang)</h3><div class="chk">${["Mencegah terbentuknya limbah","Efisiensi energi","Pelarut dan bahan yang lebih aman","Bahan baku terbarukan","Katalis dibanding pereaksi berlebih"].map(x=>`<label><input type="checkbox" data-answer="k${i}_prinsip" data-group="${x}">${x}</label>`).join("")}</div>
+ <h3>Simpulan kelompok</h3><textarea data-answer="k${i}_simpulan" placeholder="Tuliskan simpulan kelompok…"></textarea></div>`;
+ restoreCurrentAnswers();
+ view.querySelectorAll(".q").forEach(el=>el.querySelector("button").onclick=()=>chk(i,+el.dataset.j,el));
+ SIM[k.sim]($("#sim"));
+}
+/* ---------- simulasi ---------- */
+const SIM={
+s1(c){c.innerHTML=`<div class="row"><button class="b" id="ex">Reaksi eksoterm</button><button class="b g" id="en">Reaksi endoterm</button></div><svg viewBox="0 0 420 210"><path id="pt" fill="none" stroke="var(--pri)" stroke-width="3"/><line id="lr" x1="20" x2="120" stroke="var(--mut)" stroke-dasharray="4"/><line id="lp" x1="300" x2="400" stroke="var(--mut)" stroke-dasharray="4"/><text x="40" y="200">Reaktan</text><text x="320" y="200">Produk</text><text x="165" y="20" id="ea"></text><circle id="ball" r="8" fill="var(--acc)"/><text x="5" y="14">Energi (kJ)</text></svg><div class="out" id="o1"></div>`;
+ let t=0,raf,mode="ex";const E=()=>mode=="ex"?{r:120,p:80,top:200}:{r:80,p:130,top:200};
+ function draw(){const e=E(),y=v=>200-v*.85,r=y(e.r),p=y(e.p),tp=y(e.top);const d=`M20 ${r} L120 ${r} C190 ${r} 200 ${tp} 210 ${tp} C220 ${tp} 230 ${p} 300 ${p} L400 ${p}`;$("#pt").setAttribute("d",d);
+  $("#lr").setAttribute("y1",r);$("#lr").setAttribute("y2",r);$("#lp").setAttribute("y1",p);$("#lp").setAttribute("y2",p);$("#ea").textContent="Ea = "+(e.top-e.r)+" kJ";
+  $("#o1").innerHTML=`Energi reaktan ${e.r} kJ, produk ${e.p} kJ → <b>ΔH = ${e.p-e.r>0?"+":""}${e.p-e.r} kJ</b> (${mode=="ex"?"eksoterm: kalor dilepas ke lingkungan":"endoterm: kalor diserap dari lingkungan"})`}
+ function anim(){cancelAnimationFrame(raf);t=0;const P=$("#pt");const L=P.getTotalLength();(function f(){t+=.004;if(t>1)t=0;const q=P.getPointAtLength(t*L);$("#ball").setAttribute("cx",q.x);$("#ball").setAttribute("cy",q.y);raf=requestAnimationFrame(f)})()}
+ $("#ex").onclick=()=>{mode="ex";draw();anim()};$("#en").onclick=()=>{mode="en";draw();anim()};draw();anim()},
+s2(c){c.innerHTML=`<div class="lab"><div><label>Massa air: <b id="vm">500</b> g</label><input type="range" id="m" min="100" max="1000" step="50" value="500"><label>Suhu akhir: <b id="vt">75</b> °C (awal 25 °C)</label><input type="range" id="t" min="30" max="100" value="75"><label>Bahan bakar terpakai: <b id="vb">8</b> g (20 kJ/g)</label><input type="range" id="b" min="2" max="20" value="8"></div><div style="text-align:center"><div class="th"><i id="th"></i></div><small class="sub">termometer air</small></div></div><div class="out" id="o2"></div>`;
+ const up=()=>{const m=+$("#m").value,t=+$("#t").value,b=+$("#b").value;$("#vm").textContent=m;$("#vt").textContent=t;$("#vb").textContent=b;const q=m*4.18*(t-25)/1000,Q=b*20,e=q/Q*100;
+  $("#th").style.height=((t-25)/75*100)+"%";$("#o2").innerHTML=`q air = ${m} × 4,18 × ${t-25} = <b>${q.toFixed(1)} kJ</b><br>Kalor bahan bakar = ${b} × 20 = <b>${Q} kJ</b><br>Efisiensi = <b>${e.toFixed(1)}%</b> ${e>100?"(tidak mungkin &gt; 100%: periksa data)":e<55?"· banyak kalor hilang ke lingkungan":"· kalor lebih banyak termanfaatkan"}`};
+ c.querySelectorAll("input").forEach(x=>x.oninput=up);up()},
+s3(c){c.innerHTML=`<div class="row"><button class="b" id="h1">Jalur langsung</button><button class="b g" id="h2">Jalur dua tahap</button></div><svg viewBox="0 0 420 220"><line x1="30" x2="150" y1="30" y2="30" stroke="var(--mut)" stroke-width="2"/><text x="30" y="22">C(s) + O₂(g)  (0)</text><line x1="270" x2="400" y1="100" y2="100" stroke="var(--mut)" stroke-width="2"/><text x="250" y="92">CO(g) + ½O₂(g)  (−111)</text><line x1="30" x2="150" y1="190" y2="190" stroke="var(--mut)" stroke-width="2"/><text x="30" y="210">CO₂(g)  (−394)</text><path id="a1" d="M60 30V190" stroke="var(--pri)" stroke-width="3" fill="none" marker-end="url(#ar)"/><path id="a2" d="M280 100V100" stroke="var(--acc)" stroke-width="3" fill="none"/><path id="a3" d="M150 30L270 100" stroke="var(--acc)" stroke-width="3" fill="none" stroke-dasharray="200" stroke-dashoffset="200"/><path id="a4" d="M270 100L150 190" stroke="var(--acc)" stroke-width="3" fill="none" stroke-dasharray="200" stroke-dashoffset="200"/><text x="70" y="115" id="l1"></text><text x="220" y="55" id="l2"></text><text x="190" y="160" id="l3"></text></svg><div class="out" id="o3">Pilih jalur untuk melihat animasi.</div>`;
+ const dr=(el,v)=>{el.style.transition="stroke-dashoffset 1s";el.style.strokeDashoffset=v};
+ $("#a1").style.cssText="stroke-dasharray:170;stroke-dashoffset:170";
+ $("#h1").onclick=()=>{["#a3","#a4"].forEach(s=>{$(s).style.transition="none";$(s).style.strokeDashoffset=200});$("#l2").textContent="";$("#l3").textContent="";const a=$("#a1");a.style.transition="none";a.style.strokeDashoffset=170;void a.getBoundingClientRect();a.style.transition="stroke-dashoffset 1.2s";a.style.strokeDashoffset=0;$("#l1").textContent="ΔH = −394 kJ";$("#o3").innerHTML="Jalur langsung: ΔH<sub>total</sub> = <b>−394 kJ</b>"};
+ $("#h2").onclick=()=>{const a=$("#a1");a.style.strokeDashoffset=170;$("#l1").textContent="";const x=$("#a3"),y=$("#a4");x.style.transition=y.style.transition="none";x.style.strokeDashoffset=y.style.strokeDashoffset=200;void x.getBoundingClientRect();dr(x,0);$("#l2").textContent="ΔH₁ = −111 kJ";setTimeout(()=>{dr(y,0);$("#l3").textContent="ΔH₂ = −283 kJ"},1000);$("#o3").innerHTML="Jalur dua tahap: −111 + (−283) = <b>−394 kJ</b>. Hasilnya sama dengan jalur langsung, jadi ΔH tidak bergantung pada jalur."}},
+s4(c){c.innerHTML=`<label>Tahap reaksi: <b id="st">Pereaksi</b></label><input type="range" id="sl" min="0" max="2" value="0"><svg viewBox="0 0 420 150"><g id="g"><circle id="h1" r="16" fill="#e8590c"/><circle id="h2" r="16" fill="#e8590c"/><circle id="c1" r="24" fill="#0f7b5f"/><circle id="c2" r="24" fill="#0f7b5f"/><circle id="hh1" r="0"/><line id="bd1" stroke="var(--tx)" stroke-width="3"/><line id="bd2" stroke="var(--tx)" stroke-width="3"/><line id="bd3" stroke="var(--tx)" stroke-width="3"/></g><text x="10" y="140">H = oranye, Cl = hijau</text></svg><div class="out" id="o4"></div>`;
+ const pos={0:[[130,40],[170,40],[250,100],[290,100]],1:[[100,40],[200,40],[220,100],[320,100]],2:[[130,70],[290,70],[120,70],[300,70]]};
+ const set=(id,[x,y])=>{const e=$("#"+id);e.style.transition="all .8s";e.setAttribute("cx",x);e.setAttribute("cy",y)};
+ const up=()=>{const s=+$("#sl").value;const p=s<2?[[130,40],[170,40],[250,100],[290,100]]:null;
+  if(s==0){[["h1",[120,50]],["h2",[160,50]],["c1",[250,50]],["c2",[300,50]]].forEach(a=>set(a[0],a[1]));$("#st").textContent="Pereaksi H₂ dan Cl₂";$("#o4").innerHTML="Ikatan H–H dan Cl–Cl masih utuh.";["bd1","bd2","bd3"].forEach((id,n)=>{const e=$("#"+id);e.style.opacity=n<2?1:0});L("bd1",120,50,160,50);L("bd2",250,50,300,50);L("bd3",0,0,0,0)}
+  if(s==1){[["h1",[60,100]],["h2",[190,100]],["c1",[240,100]],["c2",[360,100]]].forEach(a=>set(a[0],a[1]));$("#st").textContent="Ikatan diputus (menyerap energi)";$("#o4").innerHTML="Pemutusan: 436 + 243 = <b>679 kJ</b> diserap";["bd1","bd2","bd3"].forEach(id=>$("#"+id).style.opacity=0)}
+  if(s==2){[["h1",[100,100]],["c1",[170,100]],["h2",[270,100]],["c2",[340,100]]].forEach(a=>set(a[0],a[1]));$("#st").textContent="Ikatan baru terbentuk (melepas energi)";$("#o4").innerHTML="Pembentukan: 2 × 431 = <b>862 kJ</b> dilepas → ΔH = 679 − 862 = <b>−183 kJ</b> (eksoterm)";["bd1","bd2"].forEach((id,n)=>{$("#"+id).style.opacity=1});L("bd1",100,100,170,100);L("bd2",270,100,340,100);$("#bd3").style.opacity=0}};
+ function L(id,a,b,c2,d){const e=$("#"+id);e.setAttribute("x1",a);e.setAttribute("y1",b);e.setAttribute("x2",c2);e.setAttribute("y2",d)}
+ $("#sl").oninput=up;up()}};
+
+function collectSubmission(){
+ saveCurrentAnswers();
+ const activities=K.map((k,i)=>({
+  kegiatan:k.t,
+  orientasi:state.answers["k"+i+"_orientasi"]||"",
+  pembagianTugas:state.answers["k"+i+"_tugas"]||"",
+  jawaban:k.q.map((q,j)=>({
+   pertanyaan:q.t,
+   jawaban:state.answers["k"+i+"_q"+j]||"",
+   benar:state.ok[i+"-"+j]===true
+  })),
+  refleksi:state.answers["k"+i+"_refleksi"]||"",
+  prinsipGreenChemistry:state.answers["k"+i+"_prinsip"]||[],
+  simpulan:state.answers["k"+i+"_simpulan"]||""
+ }));
+ return {
+  timestamp:new Date().toISOString(),
+  namaKelompok:$("#nm").value.trim(),
+  kelas:$("#kl").value.trim(),
+  jenisPengumpulan:"Kelompok",
+  totalBenar:Object.values(state.ok).filter(Boolean).length,
+  totalSoal:K.reduce((n,k)=>n+k.q.length,0),
+  kegiatan:activities
+ };
+}
+$("#sendAll").addEventListener("click",async()=>{
+ const status=$("#sendStatus");
+ const nama=$("#nm").value.trim(), kelas=$("#kl").value.trim();
+ if(!nama||!kelas){status.textContent="Lengkapi nama kelompok/anggota dan kelas terlebih dahulu.";status.className="fb no";return}
+ if(SHEETS_WEB_APP_URL==="TEMPEL_URL_WEB_APP_GOOGLE_APPS_SCRIPT_DI_SINI"){
+  status.textContent="Fitur pengiriman belum diaktifkan. Tempel URL Web App Google Apps Script pada bagian konfigurasi HTML terlebih dahulu.";
+  status.className="fb no";return;
+ }
+ const payload=collectSubmission();
+ const btn=$("#sendAll");btn.disabled=true;btn.textContent="Mengirim…";
+ status.textContent="Mengirim jawaban kelompok…";status.className="fb";
+ try{
+  await fetch(SHEETS_WEB_APP_URL,{
+   method:"POST",mode:"no-cors",
+   headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify(payload)
+  });
+  status.textContent="Permintaan pengiriman telah dikirim. Periksa Google Spreadsheet untuk memastikan baris jawaban kelompok sudah tercatat.";
+  status.className="fb ok";
+ }catch(err){
+  status.textContent="Pengiriman gagal karena koneksi atau URL Web App. Periksa koneksi internet dan URL konfigurasi, lalu coba lagi.";
+  status.className="fb no";
+ }finally{
+  btn.disabled=false;btn.textContent="Kirim Seluruh Jawaban";
+ }
+});
+
+renderTabs();render();
+</script></body></html>
